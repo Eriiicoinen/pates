@@ -14,6 +14,8 @@
   const TAGS = { rapide: 'Rapide', vegetarien: 'Végétarien', enfants: 'Enfants', four: 'Au four', mijote: 'Mijoté', 'prepa-avance': 'Se prépare à l’avance' };
   const ML_PAR_G = 0.86;   // volume d'œuf entier (sans coquille) par gramme d'œuf
   const JAUNE_ML = 17;     // volume moyen d'un jaune
+  const DENS_OEUF = 1.035; // g/ml d'œuf battu (l'eau : 1 ml = 1 g)
+  const COQUILLE = 0.88;   // part de l'œuf sans coquille
   const FARINE_MIN = 200, FARINE_MAX = 600;
 
   /* ---------- utilitaires ---------- */
@@ -68,8 +70,21 @@
       entiers = Math.floor(reste / v);
       reste -= entiers * v;
     }
-    const eau = Math.round(reste) < 5 ? 0 : Math.round(reste);   // quelques ml : simple appoint au trait
-    return { L, entiers, jaunes, eau, blancs: jaunes, surplus, total: entiers + jaunes, volOeuf: Math.round(v) };
+    const eau = Math.round(reste) < 5 ? 0 : Math.round(reste);   // quelques g : simple appoint
+    // Conversion balance : la part « œuf » du liquide pèse un peu plus que son volume
+    const oeufG = Math.round((L - eau) * DENS_OEUF);
+    const cible = oeufG + eau;                                         // poids total à afficher sur la balance
+    const oeufsCasses = Math.round(entiers * poids * COQUILLE + jaunes * JAUNE_ML * DENS_OEUF);
+    return { L, entiers, jaunes, eau, blancs: jaunes, surplus, total: entiers + jaunes, volOeuf: Math.round(v),
+      oeufG, cible, oeufsCasses, gOeuf: Math.round(poids * COQUILLE) };
+  }
+
+  /* Avec le poids réel des œufs cassés (g) : eau exacte à ajouter, ou excédent d'œuf à retirer */
+  function ajustementReel(L, oeufsG) {
+    const eau = Math.round(L - oeufsG / DENS_OEUF);
+    if (eau >= 0) return { eau, cible: Math.round(oeufsG) + eau, retirer: 0 };
+    const cible = Math.round(L * DENS_OEUF);
+    return { eau: 0, cible, retirer: Math.round(oeufsG - cible) };
   }
 
   function fournees(farine) {
@@ -150,14 +165,18 @@
       <div class="oeufs-visuel" aria-hidden="true">${oeufs}</div>
       <div class="dosage">
         <div><strong>${c.entiers}${c.jaunes ? ` + ${c.jaunes}j` : ''}</strong><span>œufs${c.jaunes ? ' + jaunes' : ''}</span></div>
-        <div><strong>${c.eau}</strong><span>ml d'eau</span></div>
-        <div><strong>${c.L}</strong><span>ml au total</span></div>
+        <div><strong>${c.eau ? `≈ ${c.eau}` : '0'}</strong><span>g d'eau</span></div>
+        <div><strong>${c.cible}</strong><span>g sur la balance</span></div>
       </div>
-      <p class="petit">Dans le verre doseur, cassez ${parts.join(' et ') || 'aucun œuf'}${c.eau ? `, complétez avec ${c.eau} ml d'eau` : ''} jusqu'à <b>${c.L} ml</b>, puis fouettez bien.
-      ${c.surplus ? `<br>Les œufs dépassent le trait d'environ ${c.surplus} ml : versez jusqu'à ${c.L} ml et laissez ce petit reste dans le verre.` : ''}
+      <ol class="balance">
+        <li>Posez un bol sur la balance et faites la <b>tare</b> (0 g).</li>
+        <li>Cassez ${parts.join(' et ') || 'aucun œuf'} dans le bol${c.oeufsCasses ? ` (≈ ${c.oeufsCasses} g)` : ''}.</li>
+        <li>${c.eau || c.oeufsCasses < c.cible ? `Ajoutez de l'eau jusqu'à afficher <b>${c.cible} g</b>.` : `Fouettez, puis retirez de l'œuf battu jusqu'à afficher <b>${c.cible} g</b> s'il y en a trop.`}</li>
+        <li>Fouettez longuement, jusqu'à ce que le mélange soit bien homogène.</li>
+      </ol>
+      <p class="petit doux">Les œufs varient : si le poids dépasse déjà ${c.cible} g avant d'ajouter l'eau, fouettez et retirez l'excédent d'œuf battu.
       ${c.blancs ? `<br>Il vous restera ${pluriel(c.blancs, 'blanc')} à garder pour une autre préparation.` : ''}</p>`;
   }
-
   /* ---------- vues ---------- */
   function vueAccueil() {
     const n = etat.panier;
@@ -192,7 +211,7 @@
       <h2 class="section-titre">Bien démarrer</h2>
       <div class="pile">
         <a class="carte" href="#/calcul" style="display:block;text-decoration:none;color:inherit">
-          <strong>🥚 Calculateur d'œufs</strong><br><span class="doux petit">Entrez le liquide affiché par la machine : l'app vous dit combien d'œufs casser et combien d'eau ajouter.</span>
+          <strong>🥚 Calculateur d'œufs</strong><br><span class="doux petit">Sans verre doseur : tout se dose à la balance. L'app vous dit combien d'œufs casser et jusqu'à quel poids ajouter de l'eau.</span>
         </a>
         <a class="carte" href="#/machine?s=poules" style="display:block;text-decoration:none;color:inherit">
           <strong>🐔 Les œufs de vos poules</strong><br><span class="doux petit">Fraîcheur, pesée, jaunes bien orange, surplus de printemps.</span>
@@ -304,7 +323,7 @@
             ${blocDosage(p.calc[i])}`).join('')}
           ${p.tropPeu ? `<div class="alerte">La machine demande au moins 200 g de farine. Faites 200 g et congelez le surplus (voir Conservation).</div>` : ''}
           ${p.lots.length > 1 ? `<div class="alerte">Au-delà de 600 g, faites ${p.lots.length} fournées et laissez la machine reposer si vous dépassez 45 min d'utilisation.</div>` : ''}
-          <p class="petit doux">Fiez-vous au liquide affiché par la machine. S'il diffère, recalculez dans l'onglet <a href="#/calcul?f=${p.lots[0]}&t=${p.pate.farine}&m=${p.pate.mode}">Œufs</a>.</p>
+          <p class="petit doux">Si la machine affiche un autre liquide que ${p.calc[0].L} ml, ou pour doser l'eau au gramme près d'après vos œufs, ouvrez le <a href="#/calcul?f=${p.lots[0]}&t=${p.pate.farine}&m=${p.pate.mode}">calculateur</a>.</p>
         </div>
 
         <h2 class="section-titre">2. Ingrédients</h2>
@@ -353,7 +372,8 @@
       farine: Number(params.get('f')) || store.get('calc:farine', 500),
       type: params.get('t') || store.get('calc:type', 'ble'),
       mode: params.get('m') || store.get('calc:mode', 'riche'),
-      liquide: 0
+      liquide: Number(params.get('l')) || 0,
+      reel: 0
     };
     return {
       titre: "Calculateur d'œufs",
@@ -375,27 +395,45 @@
           </div>
           <div class="champ">
             <label for="liquide">Liquide affiché par la machine (facultatif)</label>
-            <input type="number" id="liquide" inputmode="numeric" min="50" max="300" placeholder="ex : 190">
-            <small>La machine affiche le liquide total après la pesée. S’il est renseigné, il remplace l’estimation.</small>
+            <input type="number" id="liquide" inputmode="numeric" min="50" max="300" placeholder="ex : 190" value="${c.liquide || ''}">
+            <small>Après la pesée, la machine affiche le liquide total en ml. Si vous le renseignez, il remplace l’estimation.</small>
           </div>
           <div class="champ">
-            <label for="poids">Poids moyen de vos œufs (g)</label>
+            <label for="poids">Poids moyen de vos œufs, avec coquille (g)</label>
             <input type="number" id="poids" inputmode="numeric" min="30" max="90" value="${etat.poidsOeuf}">
             <small id="volInfo"></small>
           </div>
         </div>
-        <h2 class="section-titre">Dans le verre doseur</h2>
-        <div class="carte resultat" id="res" aria-live="polite"></div>`,
+        <h2 class="section-titre">Sur la balance</h2>
+        <div class="carte resultat" id="res" aria-live="polite"></div>
+
+        <h2 class="section-titre">Mesure exacte</h2>
+        <div class="carte">
+          <div class="champ" style="margin-bottom:0">
+            <label for="reel">Poids de vos œufs cassés dans le bol (g)</label>
+            <input type="number" id="reel" inputmode="numeric" min="10" max="600" placeholder="lu sur la balance après la tare">
+            <small>Cassez vos œufs dans le bol taré, puis entrez le poids affiché : l’app calcule l’eau au gramme près.</small>
+          </div>
+          <div id="exact" aria-live="polite"></div>
+        </div>`,
       apres() {
         const maj = () => {
           const res = calculLiquide({ farine: c.farine, typeFarine: c.type, mode: c.mode, liquide: c.liquide });
-          $('#res').innerHTML = blocDosage(res) + `<p class="petit doux">Estimation : 1 œuf de ${etat.poidsOeuf} g ≈ ${res.volOeuf} ml, 1 jaune ≈ ${JAUNE_ML} ml. La pâte doit ressembler à un crumble humide. Si elle est poudreuse, ajoutez 5 à 10 ml d’eau.</p>`;
-          $('#volInfo').textContent = `Un œuf de ${etat.poidsOeuf} g donne environ ${res.volOeuf} ml sans la coquille.`;
+          $('#res').innerHTML = blocDosage(res) + `<p class="petit doux">Repères : la machine compte en ml ; pour l’eau, 1 ml = 1 g, et l’œuf battu est un peu plus dense (≈ 1,035 g/ml), ce que l’app prend en compte. Si la pâte reste poudreuse dans la cuve, ajoutez 5 à 10 g d’eau.</p>`;
+          $('#volInfo').textContent = `Un œuf de ${etat.poidsOeuf} g pèse environ ${res.gOeuf} g sans coquille.`;
+          if (c.reel > 0) {
+            const a = ajustementReel(res.L, c.reel);
+            $('#exact').innerHTML = a.retirer
+              ? `<div class="alerte">Il y a trop d’œuf, d’environ ${a.retirer} g. Fouettez, puis retirez de l’œuf battu jusqu’à afficher <b>${a.cible} g</b>, sans ajouter d’eau.</div>`
+              : `<div class="dosage" style="grid-template-columns:1fr 1fr"><div><strong>+ ${a.eau}</strong><span>g d'eau</span></div><div><strong>${a.cible}</strong><span>g à afficher</span></div></div>
+                 <p class="petit">Ajoutez de l’eau jusqu’à ce que la balance affiche <b>${a.cible} g</b>, puis fouettez bien.</p>`;
+          } else $('#exact').innerHTML = '';
           store.set('calc:farine', c.farine); store.set('calc:type', c.type); store.set('calc:mode', c.mode);
         };
         $('#farine').addEventListener('input', (e) => { c.farine = Number(e.target.value); $('#farineVal').textContent = c.farine; maj(); });
         $('#type').addEventListener('change', (e) => { c.type = e.target.value; maj(); });
         $('#liquide').addEventListener('input', (e) => { c.liquide = Number(e.target.value) || 0; maj(); });
+        $('#reel').addEventListener('input', (e) => { c.reel = Number(e.target.value) || 0; maj(); });
         $('#poids').addEventListener('input', (e) => {
           const v = Number(e.target.value);
           if (v >= 30 && v <= 90) { etat.poidsOeuf = v; store.set('poidsOeuf', v); maj(); }
@@ -417,7 +455,7 @@
     let corps = '';
     if (s === 'guide') {
       corps = `<div class="carte"><ol class="timeline">${GUIDE.etapes.map((e, i) => `<li data-n="${i + 1}"><strong>${esc(e.t)}</strong><span class="doux">${esc(e.d)}</span></li>`).join('')}</ol></div>
-        <div class="alerte" style="margin-top:16px">La règle d’or : <b>200 à 600 g de farine</b>, et un liquide (œufs + eau) qui ne dépasse jamais le volume affiché.</div>`;
+        <div class="alerte" style="margin-top:16px">La règle d’or : <b>200 à 600 g de farine</b>, et un liquide (œufs + eau) pesé à la balance au poids indiqué par l’app, jamais plus.</div>`;
     } else if (s === 'disques') {
       corps = `<p class="doux petit">Les 10 disques du HR2665/96. Touchez un disque pour voir ses recettes.</p><div class="disques">${Object.entries(DISQUES).map(([k, d]) => `
         <a class="disque" href="#/recettes?disque=${k}">${svgPate(k, 40)}<br><strong>${esc(d.nom)}</strong><div class="doux petit">${esc(d.alias)}</div>
@@ -455,7 +493,7 @@
         </div>
         <h2 class="section-titre">Dosages (œufs de ${etat.poidsOeuf} g)</h2>
         <div class="carte">
-          <ul class="ingredients">${exemples.map(({ f, c }) => `<li><span class="q">${f} g</span><span>${pluriel(c.entiers, 'œuf')}${c.jaunes ? ` + ${pluriel(c.jaunes, 'jaune')}` : ''} + ${c.eau} ml d’eau = <b>${c.L} ml</b></span></li>`).join('')}</ul>
+          <ul class="ingredients">${exemples.map(({ f, c }) => `<li><span class="q">${f} g</span><span>${pluriel(c.entiers, 'œuf')}${c.jaunes ? ` + ${pluriel(c.jaunes, 'jaune')}` : ''} + ≈ ${c.eau} g d’eau → <b>${c.cible} g</b> sur la balance</span></li>`).join('')}</ul>
           <a class="btn" style="margin-top:12px;width:100%" href="#/calcul?t=${p.farine}&m=${p.mode}">Calculer une autre quantité</a>
         </div>
         <h2 class="section-titre">Conseils</h2>
@@ -489,12 +527,12 @@
         </div>
         <div class="carte" style="margin-top:16px">
           <strong>À propos</strong>
-          <p class="petit doux">Les dosages viennent du tableau officiel Philips HR2665 : 95 ml de liquide pour 250 g de farine de blé, 110 ml pour la semoule. L'app fonctionne hors ligne une fois installée. Vos favoris et réglages restent sur ce téléphone.</p>
+          <p class="petit doux">Les dosages viennent du tableau officiel Philips HR2665 : 95 ml de liquide pour 250 g de farine de blé, 110 ml pour la semoule. Ils sont convertis en grammes pour se doser à la balance, sans le verre doseur. L'app fonctionne hors ligne une fois installée. Vos favoris et réglages restent sur ce téléphone.</p>
         </div>`,
       apres() {
         $('#poidsR').addEventListener('input', (e) => {
           const v = Number(e.target.value);
-          if (v >= 30 && v <= 90) { etat.poidsOeuf = v; store.set('poidsOeuf', v); $('#ok').textContent = `Enregistré : ${v} g, soit environ ${Math.round(v * ML_PAR_G)} ml par œuf.`; }
+          if (v >= 30 && v <= 90) { etat.poidsOeuf = v; store.set('poidsOeuf', v); $('#ok').textContent = `Enregistré : ${v} g, soit environ ${Math.round(v * COQUILLE)} g d’œuf sans coquille.`; }
         });
       }
     };

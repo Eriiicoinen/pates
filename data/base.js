@@ -41,7 +41,7 @@ window.PATES = {
     nom: 'Pâte riche 100 % œufs', farine: 'ble', mode: 'riche', couleur: '#F2B441',
     resume: 'Les œufs de vos poules remplacent toute l’eau. Couleur dorée, goût intense, texture soyeuse.',
     pourQuoi: ['tagliatelle', 'pappardelle', 'fettuccine', 'lasagne'],
-    notes: ["Les œufs contiennent moins d'eau que l'eau pure : si la pâte reste poudreuse au bout de 3 min, ajoutez 5 à 10 ml d'eau par l'ouverture du couvercle.",
+    notes: ["Les œufs contiennent moins d'eau que l'eau pure : si la pâte reste poudreuse au bout de 3 min, ajoutez 5 à 10 g d'eau par l'ouverture du couvercle.",
             'Une pâte très riche colle un peu plus : farinez légèrement les pâtes dès leur sortie.']
   },
   jaunes: {
@@ -72,17 +72,17 @@ window.GUIDE = {
     { t: 'Montage', d: "Insérez la cuve puis la spatule, fixez le porte-disque, posez le disque choisi en emboîtant bien sa cavité, puis vissez la façade. Si la façade ou le disque sont mal montés, la sécurité bloque la machine." },
     { t: 'Programme', d: "Allumez la machine et choisissez « Pâtes aux œufs / aromatisées » avec le bouton de sélection. Le programme « nature » sert aux pâtes farine + eau." },
     { t: 'Pesée de la farine', d: "Retirez le couvercle et attendez que l’écran affiche 0:00. Versez la farine, entre 200 et 600 g. Ne touchez ni la machine ni le cordon pendant la pesée." },
-    { t: 'Lecture du liquide', d: "Fermez le couvercle : l’écran affiche la quantité totale de liquide, œufs compris. Notez-la, puis entrez-la dans le calculateur de l’app pour savoir combien d’œufs mettre." },
-    { t: 'Préparation du liquide', d: "Cassez les œufs dans le verre doseur, complétez avec de l’eau jusqu’au volume indiqué, puis fouettez jusqu’à ce que tout soit homogène. Mesurez à hauteur des yeux sur une surface plane. Pour plus de précision, pesez avec une balance de cuisine." },
+    { t: 'Lecture du liquide', d: "Fermez le couvercle : l’écran affiche la quantité totale de liquide en ml, œufs compris. Entrez ce chiffre dans le calculateur de l’app : il le convertit en grammes et indique combien d’œufs mettre." },
+    { t: 'Préparation du liquide à la balance', d: "Pas besoin du verre doseur. Posez un bol sur une balance de cuisine et faites la tare. Cassez les œufs dans le bol, puis ajoutez de l’eau jusqu’au poids indiqué par l’app : pour l’eau, 1 ml = 1 g, et l’app tient compte du fait que l’œuf est un peu plus lourd. Fouettez jusqu’à obtenir un mélange homogène. Philips conseille d’ailleurs la balance, plus précise que le verre." },
     { t: 'Mélange', d: "Appuyez sur marche/pause. Une fois que la spatule tourne, versez le liquide LENTEMENT tout le long de la fente du couvercle. N’ajoutez plus rien ensuite. Ne versez jamais le liquide avant le démarrage, sinon il fuit." },
     { t: 'Contrôle de la texture', d: "La pâte doit ressembler à un crumble humide, avec des grains de la taille d’un petit pois. Si elle forme une boule collante, elle est trop humide ; si elle ressemble à de la farine, elle est trop sèche." },
     { t: 'Extrusion', d: "Après le bip, les pâtes sortent. Coupez-les avec le coupe-pâtes à la longueur voulue et farinez-les légèrement à la semoule. S’il reste de la pâte, appuyez sur « extrusion seule » puis sur marche/pause pour 3 min de plus." },
     { t: 'Nettoyage', d: "Débranchez et démontez. Laissez sécher le disque 2 à 4 h à l’air libre, puis faites sortir la pâte durcie des trous avec l’outil fourni avant de le rincer. Essuyez le bloc moteur avec un chiffon sec." }
   ],
   depannage: [
-    { p: 'Les pâtes ne sortent pas ou se cassent', s: "Le rapport farine/liquide n’est pas bon. Pâte poudreuse : ajoutez 5 à 10 ml d’eau. Pâte en boule collante : ajoutez une cuillère à soupe de farine. Pensez aussi au programme : choisissez « aux œufs »." },
-    { p: 'Pâtes collantes à la sortie', s: "Il y a un peu trop de liquide : retirez 5 ml la prochaine fois. Farinez à la semoule dès la sortie et étalez les pâtes sans les tasser." },
-    { p: 'Pâtes rugueuses et craquelées', s: "La pâte est un peu sèche. Ajoutez 5 ml de liquide la prochaine fois. Les très gros œufs frais ont un blanc épais : fouettez davantage." },
+    { p: 'Les pâtes ne sortent pas ou se cassent', s: "Le rapport farine/liquide n’est pas bon. Pâte poudreuse : ajoutez 5 à 10 g d’eau. Pâte en boule collante : ajoutez une cuillère à soupe de farine. Pensez aussi au programme : choisissez « aux œufs »." },
+    { p: 'Pâtes collantes à la sortie', s: "Il y a un peu trop de liquide : retirez 5 g d’eau la prochaine fois. Farinez à la semoule dès la sortie et étalez les pâtes sans les tasser." },
+    { p: 'Pâtes rugueuses et craquelées', s: "La pâte est un peu sèche. Ajoutez 5 g de liquide la prochaine fois. Les très gros œufs frais ont un blanc épais : fouettez davantage." },
     { p: 'Le poids affiché varie sans arrêt', s: "Ne touchez ni la machine ni le cordon pendant la pesée, et posez-la sur un plan de travail stable." },
     { p: 'De l’eau fuit de la machine', s: "Le liquide a été versé avant le démarrage du programme. Versez-le toujours après avoir appuyé sur marche/pause." },
     { p: 'E1 à l’écran', s: "Le disque, le porte-disque, la façade ou le couvercle est mal fixé. Remontez l’ensemble." },
@@ -100,12 +100,12 @@ window.GUIDE = {
     { t: 'Avant cuisson', d: "Les formes courtes (penne, paccheri, conchiglie) tiennent mieux si elles sèchent 20 à 30 min à l’air." }
   ],
   poules: [
-    { t: 'Pesez vos œufs', d: "Les œufs de la maison n’ont pas de calibre. Pesez-en quelques-uns et entrez leur poids moyen dans les Réglages : le calculateur estimera leur volume (≈ 0,86 ml par gramme d’œuf, coquille déduite)." },
+    { t: 'Pesez vos œufs', d: "Les œufs de la maison n’ont pas de calibre. Pesez-en quelques-uns et entrez leur poids moyen dans les Réglages : le calculateur s’en sert pour estimer le dosage (coquille ≈ 12 % du poids). Et le jour J, pesez simplement vos œufs cassés dans le calculateur (« Mesure exacte ») pour doser l’eau au gramme près." },
     { t: 'Fraîcheur', d: "Plongez l’œuf dans un verre d’eau. À plat au fond, il est extra-frais, parfait pour la carbonara et les préparations crues. Incliné, il convient très bien pour les pâtes. S’il flotte, jetez-le." },
     { t: 'Ne lavez pas les œufs à l’avance', d: "La cuticule protège l’œuf. Brossez à sec les œufs sales et lavez-les juste avant de les casser. Conservez-les à température stable ; au frigo après lavage." },
     { t: 'Pâtes bien jaunes', d: "La couleur de la pâte dépend de l’alimentation des poules : herbe, maïs et luzerne donnent des jaunes orangés. En hiver, les jaunes pâlissent : passez à la pâte aux jaunes." },
     { t: 'Œufs crus ou peu cuits', d: "Pour la carbonara et les jaunes coulants, utilisez des œufs de moins de 7 jours, sans fêlure, issus de poules en bonne santé. Évitez ces préparations pour les femmes enceintes, les jeunes enfants et les personnes fragiles." },
     { t: 'Surplus de printemps', d: "Faites des fournées de pâte riche (600 g de farine = environ 4 à 5 œufs) et congelez les nids. Une fournée par semaine absorbe une bonne partie de la ponte d’un petit poulailler." },
-    { t: 'Blancs restants', d: "Ils peuvent remplacer une partie de l’eau de la pâte (environ 30 ml par blanc). Ils se congèlent aussi très bien, en sachet ou en bac à glaçons." }
+    { t: 'Blancs restants', d: "Ils peuvent remplacer une partie de l’eau de la pâte (environ 30 g par blanc). Ils se congèlent aussi très bien, en sachet ou en bac à glaçons." }
   ]
 };
