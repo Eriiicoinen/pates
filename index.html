@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pâtes du Poulailler</title>
+  <meta name="description" content="Livre de recettes de pâtes fraîches aux œufs de la maison pour la machine Philips Pasta Maker série 7000.">
+  <meta name="theme-color" content="#C8553D">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Pâtes">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="back" id="back" aria-label="Retour" hidden>
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <h1 id="titre">Pâtes du Poulailler</h1>
+    <button class="install" id="install" hidden>Installer</button>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <nav class="tabbar" aria-label="Navigation principale">
+    <a href="#/" data-tab="accueil"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></a>
+    <a href="#/recettes" data-tab="recettes"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/></svg><span>Recettes</span></a>
+    <a href="#/calcul" data-tab="calcul"><svg viewBox="0 0 24 24"><path d="M12 3c-4 0-7 6-7 10a7 7 0 0 0 14 0c0-4-3-10-7-10z"/></svg><span>Œufs</span></a>
+    <a href="#/machine" data-tab="machine"><svg viewBox="0 0 24 24"><path d="M4 6h16v8H4zM7 14v6M12 14v6M17 14v6"/></svg><span>Machine</span></a>
+    <a href="#/favoris" data-tab="favoris"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg><span>Favoris</span></a>
+  </nav>
+
+  <script src="data/base.js"></script>
+  <script src="data/recettes-classiques.js"></script>
+  <script src="data/recettes-oeufs.js"></script>
+  <script src="data/recettes-famille.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
