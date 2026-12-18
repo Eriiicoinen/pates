@@ -1,5 +1,6 @@
 /* Service worker : tout fonctionne hors ligne (cuisine sans réseau). */
-const VERSION = 'pates-v1';
+/* Préfixe "pates-" : le domaine github.io est partagé avec d'autres apps, on ne touche qu'à nos caches. */
+const VERSION = 'pates-v2';
 const FICHIERS = [
   './', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'data/base.js', 'data/recettes-classiques.js', 'data/recettes-oeufs.js', 'data/recettes-famille.js',
@@ -13,7 +14,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('pates-') && k !== VERSION).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
