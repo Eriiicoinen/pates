@@ -20,7 +20,13 @@ window.FARINES = {
   semoule:  { nom: 'Semoule fine de blé dur', ratio: 110 / 250 },
   mixte:    { nom: '½ farine T45 + ½ semoule fine', ratio: 102.5 / 250 },
   epeautre: { nom: "Farine d'épeautre", ratio: 87.5 / 250 },
-  complete: { nom: 'Farine complète', ratio: 115 / 250 }
+  complete: { nom: 'Farine complète', ratio: 115 / 250 },
+  /* Caputo « Pasta fresca e gnocchi » : « 00 » de blé tendre plus forte (≈ 12,5 % de protéines),
+     elle boit un peu plus que la T45. Point de départ estimé : 100 ml pour 250 g, à ajuster de ± 5 g. */
+  caputo:      { nom: 'Caputo « Pasta fresca e gnocchi » (00)', ratio: 100 / 250,
+                 note: 'Avec la Caputo « Pasta fresca e gnocchi », plus riche en protéines que la T45, la pâte est plus élastique et les pâtes se tiennent mieux à la cuisson. Elle demande un peu plus de liquide ; l’app en tient compte. Si la pâte reste poudreuse après 3 min, ajoutez 5 g d’eau. Si elle fait des boules, retirez 5 g la fois suivante.' },
+  mixteCaputo: { nom: '½ Caputo Pasta fresca + ½ semoule fine', ratio: 105 / 250,
+                 note: 'Avec la Caputo, la pâte mixte est encore plus ferme : parfaite pour les penne et les spaghettoni.' }
 };
 
 /* Modes d'utilisation des œufs dans le liquide */

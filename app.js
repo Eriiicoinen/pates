@@ -30,6 +30,7 @@
     poidsOeuf: store.get('poidsOeuf', 60),
     favoris: new Set(store.get('favoris', [])),
     panier: store.get('panier', 6),
+    farineBle: store.get('farineBle', 'caputo'),
     filtres: { q: '', cat: '', disque: '', tag: '', oeufs: 0 }
   };
   const pluriel = (n, s, p = s + 's') => `${n} ${n > 1 ? p : s}`;
@@ -87,6 +88,16 @@
     return { eau: 0, cible, retirer: Math.round(oeufsG - cible) };
   }
 
+  /* Farine réellement utilisée : la Caputo remplace la T45 si elle est choisie dans les Réglages */
+  function farineDe(pate) {
+    if (etat.farineBle === 'caputo') {
+      if (pate.farine === 'ble') return 'caputo';
+      if (pate.farine === 'mixte') return 'mixteCaputo';
+    }
+    return pate.farine;
+  }
+  const noteFarine = (k) => FARINES[k].note ? `<div class="astuce">🌾 ${esc(FARINES[k].note)}</div>` : '';
+
   function fournees(farine) {
     const f = Math.max(FARINE_MIN, farine);
     if (f <= FARINE_MAX) return [f];
@@ -98,7 +109,7 @@
     const pate = PATES[r.pate] || PATES.classique;
     const brute = Math.round((r.farine * portions) / r.portions / 10) * 10;
     const lots = fournees(brute);
-    const calc = lots.map((f) => calculLiquide({ farine: f, typeFarine: pate.farine, mode: pate.mode }));
+    const calc = lots.map((f) => calculLiquide({ farine: f, typeFarine: farineDe(pate), mode: pate.mode }));
     const somme = (k) => calc.reduce((a, c) => a + c[k], 0);
     return {
       pate, brute, lots, calc,
@@ -316,14 +327,15 @@
           <div class="puces" style="margin:6px 0">
             ${r.disques.map((d, i) => `<span class="puce ${i ? 'contour' : ''}">${i ? '' : '★ '}Disque ${esc(DISQUES[d].nom)}</span>`).join('')}
           </div>
-          <p class="petit doux">${esc(FARINES[p.pate.farine].nom)} · programme « Pâtes aux œufs » · cuisson ${esc(DISQUES[r.disques[0]].cuisson)}</p>
+          <p class="petit doux">${esc(FARINES[farineDe(p.pate)].nom)} · programme « Pâtes aux œufs » · cuisson ${esc(DISQUES[r.disques[0]].cuisson)}</p>
           ${p.lots.map((f, i) => `
             ${p.lots.length > 1 ? `<h4 style="margin:14px 0 0">Fournée ${i + 1}</h4>` : ''}
             <p style="margin:10px 0 0"><b>${f} g</b> de farine dans la cuve</p>
             ${blocDosage(p.calc[i])}`).join('')}
           ${p.tropPeu ? `<div class="alerte">La machine demande au moins 200 g de farine. Faites 200 g et congelez le surplus (voir Conservation).</div>` : ''}
           ${p.lots.length > 1 ? `<div class="alerte">Au-delà de 600 g, faites ${p.lots.length} fournées et laissez la machine reposer si vous dépassez 45 min d'utilisation.</div>` : ''}
-          <p class="petit doux">Si la machine affiche un autre liquide que ${p.calc[0].L} ml, ou pour doser l'eau au gramme près d'après vos œufs, ouvrez le <a href="#/calcul?f=${p.lots[0]}&t=${p.pate.farine}&m=${p.pate.mode}">calculateur</a>.</p>
+          <p class="petit doux">Si la machine affiche un autre liquide que ${p.calc[0].L} ml, ou pour doser l'eau au gramme près d'après vos œufs, ouvrez le <a href="#/calcul?f=${p.lots[0]}&t=${farineDe(p.pate)}&m=${p.pate.mode}">calculateur</a>.</p>
+          ${noteFarine(farineDe(p.pate))}
         </div>
 
         <h2 class="section-titre">2. Ingrédients</h2>
@@ -370,7 +382,7 @@
   function vueCalcul(params) {
     const c = {
       farine: Number(params.get('f')) || store.get('calc:farine', 500),
-      type: params.get('t') || store.get('calc:type', 'ble'),
+      type: params.get('t') || store.get('calc:type', etat.farineBle),
       mode: params.get('m') || store.get('calc:mode', 'riche'),
       liquide: Number(params.get('l')) || 0,
       reel: 0
@@ -480,7 +492,8 @@
   function vuePate(id) {
     const p = PATES[id];
     if (!p) return { titre: 'Introuvable', html: '<p class="vide">Pâte inconnue.</p>' };
-    const exemples = [300, 400, 500, 600].map((f) => ({ f, c: calculLiquide({ farine: f, typeFarine: p.farine, mode: p.mode }) }));
+    const fk = farineDe(p);
+    const exemples = [300, 400, 500, 600].map((f) => ({ f, c: calculLiquide({ farine: f, typeFarine: fk, mode: p.mode }) }));
     const liees = RECETTES.filter((r) => r.pate === id);
     return {
       titre: p.nom, retour: true,
@@ -488,14 +501,15 @@
         <div class="carte pate-carte" style="border-left-color:${p.couleur}">
           <h3>${esc(p.nom)}</h3>
           <p class="doux">${esc(p.resume)}</p>
-          <p class="petit"><b>Farine :</b> ${esc(FARINES[p.farine].nom)}<br><b>Œufs :</b> ${esc(MODES_OEUFS[p.mode].detail)}</p>
+          <p class="petit"><b>Farine :</b> ${esc(FARINES[fk].nom)}<br><b>Œufs :</b> ${esc(MODES_OEUFS[p.mode].detail)}</p>
           <div class="puces">${p.pourQuoi.map((d) => `<span class="puce">${esc(DISQUES[d].nom)}</span>`).join('')}</div>
         </div>
         <h2 class="section-titre">Dosages (œufs de ${etat.poidsOeuf} g)</h2>
         <div class="carte">
           <ul class="ingredients">${exemples.map(({ f, c }) => `<li><span class="q">${f} g</span><span>${pluriel(c.entiers, 'œuf')}${c.jaunes ? ` + ${pluriel(c.jaunes, 'jaune')}` : ''} + ≈ ${c.eau} g d’eau → <b>${c.cible} g</b> sur la balance</span></li>`).join('')}</ul>
-          <a class="btn" style="margin-top:12px;width:100%" href="#/calcul?t=${p.farine}&m=${p.mode}">Calculer une autre quantité</a>
+          <a class="btn" style="margin-top:12px;width:100%" href="#/calcul?t=${fk}&m=${p.mode}">Calculer une autre quantité</a>
         </div>
+        ${noteFarine(fk)}
         <h2 class="section-titre">Conseils</h2>
         ${p.notes.map((n) => `<div class="astuce">💡 ${esc(n)}</div>`).join('')}
         <h2 class="section-titre">Recettes avec cette pâte</h2>
@@ -523,16 +537,25 @@
             <input type="number" id="poidsR" inputmode="numeric" min="30" max="90" value="${etat.poidsOeuf}">
             <small>Pesez 4 ou 5 œufs ensemble sur une balance et divisez par le nombre d’œufs. Repères : poule naine 35–45 g, œuf moyen 53–63 g, gros œuf 63–73 g.</small>
           </div>
+          <div class="champ">
+            <label for="farineR">Ma farine de blé tendre</label>
+            <select id="farineR">${['caputo', 'ble'].map((k) => `<option value="${k}" ${k === etat.farineBle ? 'selected' : ''}>${esc(FARINES[k].nom)}</option>`).join('')}</select>
+            <small>Les pâtes classique, riche, aux jaunes et mixte utilisent cette farine, et leurs dosages s’adaptent. La semoule ne change pas.</small>
+          </div>
           <p class="petit doux" id="ok"></p>
         </div>
         <div class="carte" style="margin-top:16px">
           <strong>À propos</strong>
-          <p class="petit doux">Les dosages viennent du tableau officiel Philips HR2665 : 95 ml de liquide pour 250 g de farine de blé, 110 ml pour la semoule. Ils sont convertis en grammes pour se doser à la balance, sans le verre doseur. L'app fonctionne hors ligne une fois installée. Vos favoris et réglages restent sur ce téléphone.</p>
+          <p class="petit doux">Les dosages viennent du tableau officiel Philips HR2665 : 95 ml de liquide pour 250 g de farine de blé, 110 ml pour la semoule. Pour la Caputo « Pasta fresca e gnocchi », plus forte, l'app part de 100 ml pour 250 g : c'est une estimation, à ajuster de ± 5 g selon la texture. Ils sont convertis en grammes pour se doser à la balance, sans le verre doseur. L'app fonctionne hors ligne une fois installée. Vos favoris et réglages restent sur ce téléphone.</p>
         </div>`,
       apres() {
         $('#poidsR').addEventListener('input', (e) => {
           const v = Number(e.target.value);
           if (v >= 30 && v <= 90) { etat.poidsOeuf = v; store.set('poidsOeuf', v); $('#ok').textContent = `Enregistré : ${v} g, soit environ ${Math.round(v * COQUILLE)} g d’œuf sans coquille.`; }
+        });
+        $('#farineR').addEventListener('change', (e) => {
+          etat.farineBle = e.target.value; store.set('farineBle', etat.farineBle); store.set('calc:type', etat.farineBle);
+          $('#ok').textContent = `Enregistré : ${FARINES[etat.farineBle].nom}.`;
         });
       }
     };

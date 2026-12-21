@@ -1,6 +1,6 @@
 /* Service worker : tout fonctionne hors ligne (cuisine sans réseau). */
 /* Préfixe "pates-" : le domaine github.io est partagé avec d'autres apps, on ne touche qu'à nos caches. */
-const VERSION = 'pates-v3';
+const VERSION = 'pates-v4';
 const FICHIERS = [
   './', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'data/base.js', 'data/recettes-classiques.js', 'data/recettes-oeufs.js', 'data/recettes-famille.js',

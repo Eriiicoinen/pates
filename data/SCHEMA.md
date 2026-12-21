@@ -60,6 +60,7 @@ window.RECETTES.push(
 - `jaunes` : liquide = jaunes + œufs entiers (type tajarin). Très fine et soyeuse ; capellini, tagliatelle.
 - `semoule` : semoule fine de blé dur + œuf + eau (110 ml/250 g). Pâtes fermes : penne, paccheri, conchiglie, spaghettoni.
 - `mixte` : 50 % farine T45 / 50 % semoule fine + œufs. Compromis tenue/tendreté, idéale spaghetti, lasagne.
+- Farine de blé tendre : réglable dans l'app (Réglages). Par défaut Caputo « Pasta fresca e gnocchi » (00, ≈ 100 ml/250 g) ; elle remplace la T45 dans `classique`, `riche`, `jaunes` et `mixte` (½ Caputo + ½ semoule, 105 ml/250 g).
 
 ## Repères
 - 100 g de farine par personne en plat principal (≈ 140 g de pâtes fraîches), 70–80 g en entrée/soupe.
