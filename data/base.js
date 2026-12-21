@@ -14,6 +14,27 @@ window.DISQUES = {
   paccheri:    { nom: 'Paccheri', alias: 'gros tubes', cuisson: '5–6 min', usage: 'Sauces généreuses, farcis, au four' }
 };
 
+/* Reconnaître un disque : famille de trous + repère pour le distinguer de ses voisins.
+   Les dessins de l'app sont des schémas (forme des trous), pas le nombre exact de trous. */
+window.FAMILLES_DISQUES = {
+  ronds:   { nom: 'Trous ronds', ico: '⚫', d: 'Pâtes longues et pleines. Il y a trois tailles de trous : mettez les trois disques côte à côte, du plus fin au plus gros.', disques: ['capellini', 'spaghetti', 'spaghettoni'] },
+  fentes:  { nom: 'Fentes droites', ico: '➖', d: 'Pâtes en rubans. La longueur de la fente donne la largeur du ruban : plus la fente est longue, plus le ruban est large.', disques: ['tagliatelle', 'fettuccine', 'pappardelle', 'lasagne'] },
+  anneaux: { nom: 'Anneaux avec une pastille au centre', ico: '⭕', d: 'Pâtes en tube : la pâte passe autour de la pastille, ce qui crée le trou du tube.', disques: ['penne', 'paccheri'] },
+  arcs:    { nom: 'Fentes en arc (forme de C)', ico: '🐚', d: 'La pâte sort recourbée : c’est ce qui donne la coquille.', disques: ['conchiglie'] }
+};
+window.REPERES_DISQUES = {
+  capellini:   'Les trous ronds les plus petits et les plus nombreux, très serrés.',
+  spaghetti:   'Des trous ronds de taille moyenne : entre les capellini et les spaghettoni.',
+  spaghettoni: 'Les plus gros trous ronds, et les moins nombreux.',
+  tagliatelle: 'Les fentes les plus courtes.',
+  fettuccine:  'Des fentes de longueur moyenne, un peu plus longues que celles des tagliatelle.',
+  pappardelle: 'Des fentes longues, peu nombreuses.',
+  lasagne:     'Une seule grande fente, qui fait presque toute la largeur du disque.',
+  penne:       'Plusieurs petits anneaux. Le biseau des penne vient de votre coupe : coupez en biais au ras du disque.',
+  paccheri:    'Peu d’anneaux, beaucoup plus gros que ceux des penne.',
+  conchiglie:  'Des fentes courbées en forme de C.'
+};
+
 /* Rapport liquide/farine d'après le tableau Philips (pour 250 g) */
 window.FARINES = {
   ble:      { nom: 'Farine de blé T45 / « 00 »', ratio: 95 / 250 },
@@ -73,6 +94,16 @@ window.PATES = {
 };
 
 /* Guide machine */
+/* Montage d'un disque (détail de l'étape « Montage » du guide) */
+window.MONTAGE = [
+  'Machine débranchée, posez la cuve sur le bloc moteur et mettez la spatule de mélange en place.',
+  'Fixez le porte-disque à l’avant de la cuve.',
+  'Posez le disque dans le porte-disque, à plat, en emboîtant bien sa cavité : il ne doit pas avoir de jeu.',
+  'Vissez la façade par-dessus jusqu’à ce qu’elle soit bien serrée. Le disque est alors bloqué.',
+  'Mettez le couvercle et branchez la machine. Si elle affiche E1, un élément est mal fixé : démontez et remontez.'
+];
+window.DEMONTAGE = 'Pour changer de disque ou nettoyer : débranchez, dévissez la façade et sortez le disque. Laissez-le sécher 2 à 4 h avant de pousser la pâte durcie hors des trous avec l’outil fourni.';
+
 window.GUIDE = {
   etapes: [
     { t: 'Montage', d: "Insérez la cuve puis la spatule, fixez le porte-disque, posez le disque choisi en emboîtant bien sa cavité, puis vissez la façade. Si la façade ou le disque sont mal montés, la sécurité bloque la machine." },

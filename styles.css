@@ -244,3 +244,7 @@ details.carte .contenu { padding: 0 16px 14px; color: var(--doux); }
   main > * { animation: entree .25s ease-out; }
   @keyframes entree { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 }
+
+.disque svg { display: block; margin: 0 auto; }
+.disque-lien { display: flex; gap: 12px; align-items: center; margin: 10px 0 4px; padding: 10px 12px; border-radius: 12px; background: var(--jaune-pale); color: var(--encre); text-decoration: none; }
+.disque-lien svg { flex: none; }

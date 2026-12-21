@@ -3,7 +3,8 @@
   'use strict';
 
   const RECETTES = window.RECETTES || [];
-  const { DISQUES, FARINES, MODES_OEUFS, PATES, GUIDE } = window;
+  const { DISQUES, FARINES, MODES_OEUFS, PATES, GUIDE, FAMILLES_DISQUES, REPERES_DISQUES, MONTAGE, DEMONTAGE } = window;
+  const familleDe = (k) => Object.entries(FAMILLES_DISQUES).find(([, f]) => f.disques.includes(k));
   const parId = Object.fromEntries(RECETTES.map((r) => [r.id, r]));
 
   const CATS = {
@@ -140,6 +141,40 @@
     };
     return `<svg viewBox="0 0 64 64" width="${taille}" height="${taille}" aria-hidden="true">${formes[d] || formes.spaghetti}</svg>`;
   }
+  /* Schéma de la face d'un disque : la forme des trous permet de le reconnaître */
+  function svgDisque(d, taille = 120) {
+    const t = '#2B2118';
+    const dansDisque = (x, y, m) => (x - 50) ** 2 + (y - 50) ** 2 <= (34 - m) ** 2;
+    const grille = (pas, f, m = 0) => {
+      let out = '';
+      for (let y = 50 - Math.floor(34 / pas) * pas; y <= 84; y += pas)
+        for (let x = 50 - Math.floor(34 / pas) * pas; x <= 84; x += pas)
+          if (dansDisque(x, y, m)) out += f(x, y);
+      return out;
+    };
+    const rond = (r, pas) => grille(pas, (x, y) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${t}"/>`, r);
+    const fentes = (l, pasY, pasX) => {
+      let out = '';
+      for (let y = 50 - Math.floor(28 / pasY) * pasY; y <= 78; y += pasY)
+        for (let x = 50 - Math.floor(30 / pasX) * pasX; x <= 80; x += pasX)
+          if (dansDisque(x - l / 2, y, 2) && dansDisque(x + l / 2, y, 2)) out += `<rect x="${x - l / 2}" y="${y - 1}" width="${l}" height="2" rx="1" fill="${t}"/>`;
+      return out;
+    };
+    const anneaux = (R, r, pos) => pos.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${R}" fill="${t}"/><circle cx="${x}" cy="${y}" r="${r}" fill="#A9B1B8"/>`).join('');
+    const formes = {
+      capellini: rond(1, 4), spaghetti: rond(1.6, 6.5), spaghettoni: rond(2.6, 9.5),
+      tagliatelle: fentes(7, 7, 10), fettuccine: fentes(11, 8, 14), pappardelle: fentes(22, 10, 26),
+      lasagne: '<rect x="20" y="48" width="60" height="4" rx="1.5" fill="#2B2118"/>',
+      penne: anneaux(5, 2.8, [[38, 38], [62, 38], [38, 62], [62, 62], [50, 50]]),
+      paccheri: anneaux(10, 7, [[50, 36], [38, 60], [62, 60]]),
+      conchiglie: [[38, 38], [62, 38], [38, 62], [62, 62]].map(([x, y]) => `<path d="M${x - 6} ${y - 4} A 8 8 0 0 0 ${x + 6} ${y - 4}" stroke="${t}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`).join('')
+    };
+    return `<svg viewBox="0 0 100 100" width="${taille}" height="${taille}" role="img" aria-label="Schéma du disque ${esc(DISQUES[d]?.nom || '')}">
+      <circle cx="50" cy="50" r="46" fill="#A9B1B8" stroke="#7E8790" stroke-width="2"/>
+      <circle cx="50" cy="50" r="36" fill="none" stroke="#8E979F" stroke-width="1" stroke-dasharray="2 2"/>
+      ${formes[d] || ''}</svg>`;
+  }
+
   const svgOeuf = (type = 'entier') => type === 'jaune'
     ? '<svg viewBox="0 0 30 36" aria-hidden="true"><circle cx="15" cy="20" r="9" fill="#F2A93B" stroke="#D68A1E" stroke-width="1.5"/></svg>'
     : '<svg viewBox="0 0 30 36" aria-hidden="true"><path d="M15 2C8 2 3 14 3 22a12 12 0 0 0 24 0C27 14 22 2 15 2z" fill="#F7EBD6" stroke="#C9A97A" stroke-width="1.5"/></svg>';
@@ -325,8 +360,9 @@
         <div class="carte pate-carte" style="border-left-color:${p.pate.couleur}">
           <h3><a href="#/pate/${esc(r.pate)}">${esc(p.pate.nom)}</a></h3>
           <div class="puces" style="margin:6px 0">
-            ${r.disques.map((d, i) => `<span class="puce ${i ? 'contour' : ''}">${i ? '' : '★ '}Disque ${esc(DISQUES[d].nom)}</span>`).join('')}
+            ${r.disques.map((d, i) => `<a class="puce ${i ? 'contour' : ''}" style="text-decoration:none" href="#/disque/${d}">${i ? '' : '★ '}Disque ${esc(DISQUES[d].nom)}</a>`).join('')}
           </div>
+          <a class="disque-lien" href="#/disque/${r.disques[0]}">${svgDisque(r.disques[0], 56)}<span><b>Trouver et monter le disque ${esc(DISQUES[r.disques[0]].nom)}</b><br><span class="petit doux">${esc(REPERES_DISQUES[r.disques[0]])}</span></span></a>
           <p class="petit doux">${esc(FARINES[farineDe(p.pate)].nom)} · programme « Pâtes aux œufs » · cuisson ${esc(DISQUES[r.disques[0]].cuisson)}</p>
           ${p.lots.map((f, i) => `
             ${p.lots.length > 1 ? `<h4 style="margin:14px 0 0">Fournée ${i + 1}</h4>` : ''}
@@ -469,9 +505,15 @@
       corps = `<div class="carte"><ol class="timeline">${GUIDE.etapes.map((e, i) => `<li data-n="${i + 1}"><strong>${esc(e.t)}</strong><span class="doux">${esc(e.d)}</span></li>`).join('')}</ol></div>
         <div class="alerte" style="margin-top:16px">La règle d’or : <b>200 à 600 g de farine</b>, et un liquide (œufs + eau) pesé à la balance au poids indiqué par l’app, jamais plus.</div>`;
     } else if (s === 'disques') {
-      corps = `<p class="doux petit">Les 10 disques du HR2665/96. Touchez un disque pour voir ses recettes.</p><div class="disques">${Object.entries(DISQUES).map(([k, d]) => `
-        <a class="disque" href="#/recettes?disque=${k}">${svgPate(k, 40)}<br><strong>${esc(d.nom)}</strong><div class="doux petit">${esc(d.alias)}</div>
-        <span class="puce">⏱ ${esc(d.cuisson)}</span><div class="petit doux" style="margin-top:6px">${esc(d.usage)}</div></a>`).join('')}</div>`;
+      corps = `<p class="doux petit">Les 10 disques du HR2665/96. Pour en reconnaître un, regardez d’abord la forme de ses trous, puis comparez-le à ses voisins de la même famille. Touchez un disque pour savoir comment le monter.</p>
+        ${Object.values(FAMILLES_DISQUES).map((f) => `
+          <h2 class="section-titre">${f.ico} ${esc(f.nom)}</h2>
+          <p class="doux petit" style="margin-top:-4px">${esc(f.d)}</p>
+          <div class="disques">${f.disques.map((k) => `
+            <a class="disque" href="#/disque/${k}">${svgDisque(k, 84)}<br><strong>${esc(DISQUES[k].nom)}</strong><div class="doux petit">${esc(REPERES_DISQUES[k])}</div>
+            <span class="puce">⏱ ${esc(DISQUES[k].cuisson)}</span></a>`).join('')}</div>`).join('')}
+        <div class="astuce" style="margin-top:16px">💡 Une fois vos disques identifiés, notez leur nom au marqueur sur la boîte de rangement, ou rangez-les toujours dans le même ordre : vous ne chercherez plus.</div>
+        <p class="petit doux">Les dessins sont des schémas : ils montrent la forme des trous, pas leur nombre exact.</p>`;
     } else if (s === 'pates') {
       corps = `<div class="pile">${Object.entries(PATES).map(([k, p]) => `
         <a class="carte pate-carte" href="#/pate/${k}" style="display:block;text-decoration:none;color:inherit;border-left-color:${p.couleur}">
@@ -502,7 +544,7 @@
           <h3>${esc(p.nom)}</h3>
           <p class="doux">${esc(p.resume)}</p>
           <p class="petit"><b>Farine :</b> ${esc(FARINES[fk].nom)}<br><b>Œufs :</b> ${esc(MODES_OEUFS[p.mode].detail)}</p>
-          <div class="puces">${p.pourQuoi.map((d) => `<span class="puce">${esc(DISQUES[d].nom)}</span>`).join('')}</div>
+          <div class="puces">${p.pourQuoi.map((d) => `<a class="puce" style="text-decoration:none" href="#/disque/${d}">${esc(DISQUES[d].nom)}</a>`).join('')}</div>
         </div>
         <h2 class="section-titre">Dosages (œufs de ${etat.poidsOeuf} g)</h2>
         <div class="carte">
@@ -514,6 +556,43 @@
         ${p.notes.map((n) => `<div class="astuce">💡 ${esc(n)}</div>`).join('')}
         <h2 class="section-titre">Recettes avec cette pâte</h2>
         <div class="liste">${liees.map(carteRecette).join('')}</div>`
+    };
+  }
+
+  function vueDisque(k) {
+    const d = DISQUES[k];
+    if (!d) return { titre: 'Introuvable', html: '<p class="vide">Disque inconnu.</p>' };
+    const [, fam] = familleDe(k);
+    const voisins = fam.disques.filter((x) => x !== k);
+    const pates = Object.entries(PATES).filter(([, p]) => p.pourQuoi.includes(k));
+    const liees = RECETTES.filter((r) => r.disques.includes(k));
+    return {
+      titre: `Disque ${d.nom}`, retour: true,
+      html: `
+        <div class="carte" style="text-align:center">
+          ${svgDisque(k, 180)}
+          <h2 style="margin-top:8px">${esc(d.nom)}</h2>
+          <p class="doux" style="margin:2px 0 8px">${esc(d.alias)} · cuisson ${esc(d.cuisson)}</p>
+        </div>
+
+        <h2 class="section-titre">1. Le reconnaître</h2>
+        <div class="carte">
+          <p style="margin-top:0"><b>${fam.ico} ${esc(fam.nom)}.</b> ${esc(REPERES_DISQUES[k])}</p>
+          ${voisins.length ? `<p class="petit doux">Attention à ne pas le confondre avec :</p>
+          <div class="disques">${voisins.map((v) => `<a class="disque" href="#/disque/${v}">${svgDisque(v, 64)}<br><strong>${esc(DISQUES[v].nom)}</strong><div class="doux petit">${esc(REPERES_DISQUES[v])}</div></a>`).join('')}</div>` : ''}
+        </div>
+
+        <h2 class="section-titre">2. Le monter</h2>
+        <div class="carte"><ol class="timeline">${MONTAGE.map((e, i) => `<li data-n="${i + 1}"><span>${esc(e)}</span></li>`).join('')}</ol></div>
+        ${['penne', 'paccheri', 'conchiglie'].includes(k) ? '<div class="astuce">✂️ Coupez les pâtes au ras du disque avec le coupe-pâtes, à la longueur voulue (en biais pour les penne).</div>' : ''}
+        <p class="petit doux">${esc(DEMONTAGE)}</p>
+
+        <h2 class="section-titre">3. Avec quelle pâte</h2>
+        <div class="carte"><p style="margin:0">${esc(d.usage)}.</p>
+          ${pates.length ? `<div class="puces" style="margin-top:10px">${pates.map(([id, p]) => `<a class="puce" style="text-decoration:none" href="#/pate/${id}">${esc(p.nom)}</a>`).join('')}</div>` : ''}
+        </div>
+
+        ${liees.length ? `<h2 class="section-titre">Recettes avec ce disque</h2><div class="liste">${liees.map(carteRecette).join('')}</div>` : ''}`
     };
   }
 
@@ -568,7 +647,7 @@
     const [racine, arg] = chemin.split('/');
     const vues = {
       '': vueAccueil, recettes: () => vueRecettes(params), r: () => vueRecette(decodeURIComponent(arg || '')),
-      calcul: () => vueCalcul(params), machine: () => vueMachine(params), pate: () => vuePate(arg),
+      calcul: () => vueCalcul(params), machine: () => vueMachine(params), pate: () => vuePate(arg), disque: () => vueDisque(arg),
       favoris: vueFavoris, reglages: vueReglages
     };
     const v = (vues[racine] || vueAccueil)();
@@ -577,7 +656,7 @@
     $('#titre').textContent = v.titre;
     document.title = racine ? `${v.titre} · Pâtes du Poulailler` : 'Pâtes du Poulailler';
     $('#back').hidden = !v.retour;
-    const onglet = { '': 'accueil', recettes: 'recettes', r: 'recettes', calcul: 'calcul', machine: 'machine', pate: 'machine', favoris: 'favoris', reglages: 'accueil' }[racine] || 'accueil';
+    const onglet = { '': 'accueil', recettes: 'recettes', r: 'recettes', calcul: 'calcul', machine: 'machine', pate: 'machine', disque: 'machine', favoris: 'favoris', reglages: 'accueil' }[racine] || 'accueil';
     $$('.tabbar a').forEach((a) => a.classList.toggle('actif', a.dataset.tab === onglet));
     v.apres?.();
   }
